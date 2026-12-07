@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERNYA 5.0 - Srijan Tech Club</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #040814; color: #f8fafc; }
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .glass-box { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.3); box-shadow: 0 0 25px rgba(14, 165, 233, 0.08); }
+        .glow { text-shadow: 0 0 14px rgba(56, 189, 248, 0.7); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="border-b border-sky-500/25 bg-slate-950/90 sticky top-0 z-40 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div>
+                <p class="text-[11px] uppercase tracking-widest text-sky-400 font-semibold">L.N.D. College, Motihari • BCA Department</p>
+                <h1 class="font-cyber font-black text-base md:text-lg text-white">SRIJAN TECH CLUB <span class="text-sky-400">| CYBERNYA 5.0</span></h1>
+            </div>
+            <div class="flex gap-2">
+                <a href="#selfie-booth" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-cyber font-bold text-xs">📸 Selfie Booth</a>
+                <a href="#register-section" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-sky-500/40 text-sky-300 font-cyber font-bold text-xs">🎫 Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto w-full px-4 py-6 space-y-8 flex-grow">
+
+        <!-- SECTION 1: AI SELFIE BOOTH -->
+        <section id="selfie-booth" class="glass-box rounded-2xl p-5 md:p-7">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl md:text-4xl font-cyber font-black text-white glow">CYBERNYA 5.0 <span class="text-sky-400">AI Selfie Booth</span></h2>
+                <p class="text-xs md:text-sm text-slate-400 mt-1">Turn on your camera, pick an AI visual filter & tech title badge, strike a pose for the 3-second timer, and download your framed festival souvenir!</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left Camera Preview Box -->
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="relative rounded-2xl overflow-hidden bg-slate-950 border-2 border-sky-500/40 aspect-video flex items-center justify-center">
+                        <video id="webcam" autoplay playsinline class="hidden w-full h-full object-cover transform -scale-x-100"></video>
+                        <img id="uploaded-preview" class="hidden w-full h-full object-cover" alt="Uploaded Preview">
+                        <canvas id="render-canvas" class="hidden"></canvas>
+
+                        <!-- Countdown Overlay -->
+                        <div id="countdown-overlay" class="hidden absolute inset-0 bg-slate-950/60 flex items-center justify-center z-20">
+                            <span id="countdown-num" class="font-cyber text-7xl font-black text-sky-400 glow">3</span>
+                        </div>
+
+                        <!-- Initial Placeholder -->
+                        <div id="cam-placeholder" class="text-center p-6">
+                            <div class="w-14 h-14 mx-auto mb-3 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-2xl">📷</div>
+                            <h3 class="font-cyber font-bold text-white text-base">Camera Ready</h3>
+                            <p class="text-xs text-slate-400 max-w-xs mx-auto mt-1">Click "Start Camera" to launch the live CYBERNYA 5.0 AR frame, or upload a photo from your gallery.</p>
+                        </div>
+                    </div>
+
+                    <!-- Camera Action Buttons -->
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button type="button" id="btn-start-cam" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-cyber font-bold text-xs cursor-pointer transition">
+                            🎥 Start Camera
+                        </button>
+                        <label class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-cyber font-bold text-xs cursor-pointer transition">
+                            ⬆️ Upload Photo
+                            <input type="file" id="upload-input" accept="image/*" class="hidden">
+                        </label>
+                        <button type="button" id="btn-capture" class="hidden px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-90 text-white font-cyber font-bold text-xs cursor-pointer shadow-lg">
+                            ⏱️ Capture (3s Timer)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Controls Panel -->
+                <div class="lg:col-span-5 space-y-5 bg-slate-900/70 p-5 rounded-2xl border border-slate-800">
+                    <!-- 1. Filter -->
+                    <div>
+                        <label class="block font-cyber text-xs font-bold text-sky-400 mb-2">✨ 1. Select AI Visual Filter</label>
+                        <div class="grid grid-cols-3 gap-2" id="filter-group">
+                            <button type="button" data-filter="normal" class="filter-btn p-2.5 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-white font-bold text-xs cursor-pointer">☀️ Normal Clean</button>
+                            <button type="button" data-filter="neon" class="filter-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 font-bold text-xs cursor-pointer">⚡ Cyber Neon</button>
+                            <button type="button" data-filter="matrix" class="filter-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 font-bold text-xs cursor-pointer">🟢 Matrix Tint</button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Tech Title Badge -->
+                    <div>
+                        <label class="block font-cyber text-xs font-bold text-sky-400 mb-2">🏷️ 2. Choose Your Tech Title Badge</label>
+                        <div class="grid grid-cols-2 gap-2" id="badge-group">
+                            <button type="button" data-badge="Future AI Architect" class="badge-btn p-2.5 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-white font-semibold text-xs cursor-pointer">🤖 Future AI Architect</button>
+                            <button type="button" data-badge="Code Ninja 5.0" class="badge-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 font-semibold text-xs cursor-pointer">💻 Code Ninja 5.0</button>
+                            <button type="button" data-badge="Cybernya Explorer" class="badge-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 font-semibold text-xs cursor-pointer">🚀 Cybernya Explorer</button>
+                            <button type="button" data-badge="Esports Champion" class="badge-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 font-semibold text-xs cursor-pointer">🎮 Esports Champion</button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Custom Name Tag -->
+                    <div>
+                        <label class="block font-cyber text-xs font-bold text-sky-400 mb-2">✍️ 3. Custom Name Tag (Optional)</label>
+                        <input type="text" id="custom-name" placeholder="Enter your name (e.g., Rahul • BCA)" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Framed Output Box -->
+            <div id="final-result-box" class="hidden mt-6 p-5 rounded-2xl bg-slate-950 border-2 border-sky-400 text-center space-y-4">
+                <h3 class="font-cyber text-lg font-bold text-sky-400">🎉 Your CYBERNYA 5.0 Souvenir is Ready!</h3>
+                <img id="final-photo" class="mx-auto rounded-xl max-h-80 border border-sky-500/40 shadow-2xl" alt="Final Selfie">
+                <div>
+                    <a id="download-link" download="CYBERNYA_5.0_Selfie.png" class="inline-block px-6 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 font-cyber font-black text-xs shadow-lg cursor-pointer">
+                        📥 Download Framed Photo
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: EVENT TRACKS & REGISTRATION -->
+        <section id="register-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Event Tracks -->
+            <div class="lg:col-span-5 glass-box rounded-2xl p-5 space-y-4">
+                <h3 class="font-cyber text-base font-bold text-sky-400">🏆 CYBERNYA 5.0 Tracks</h3>
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">💻 Projects & Coding</div>
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">❓ Tech Quiz</div>
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">📊 Poster & PPT</div>
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">🎮 BGMI & Free Fire</div>
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">📱 Mobile & Web Apps</div>
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">🤖 AI & Automation</div>
+                </div>
+            </div>
+
+            <!-- Registration Form + QR Pass -->
+            <div class="lg:col-span-7 glass-box rounded-2xl p-5">
+                <h3 class="font-cyber text-base font-bold text-sky-400 mb-3">🎫 Instant Event Registration & QR Entry Pass</h3>
+                <form id="registration-form" class="space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input type="text" id="stu-name" required placeholder="Full Name *" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                        <input type="text" id="stu-roll" required placeholder="Roll No / College Name *" value="L.N.D. College, Motihari" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                    </div>
+                    <select id="stu-event" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-sky-300 outline-none">
+                        <option>Innovative Projects & AI Automation</option>
+                        <option>Quiz Competition</option>
+                        <option>Poster / PPT Presentation</option>
+                        <option>BGMI / Free Fire Tournament</option>
+                    </select>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-cyber font-black text-xs cursor-pointer transition">
+                        🚀 Generate Instant QR Entry Pass
+                    </button>
+                </form>
+
+                <!-- Generated QR Pass -->
+                <div id="qr-pass-card" class="hidden mt-5 p-4 rounded-xl bg-slate-950 border-2 border-emerald-400/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="space-y-1 text-center sm:text-left">
+                        <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 text-[10px] font-cyber rounded">VERIFIED ENTRY PASS</span>
+                        <h4 id="display-stu-name" class="font-cyber text-base font-bold text-white"></h4>
+                        <p id="display-stu-roll" class="text-xs text-slate-400"></p>
+                        <p id="display-stu-event" class="text-xs text-sky-400 font-semibold"></p>
+                    </div>
+                    <div id="qr-box" class="bg-white p-2 rounded-lg shrink-0"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+        ©️ 2026 CYBERNYA 5.0 • Srijan Tech Club, BCA Dept, L.N.D. College, Motihari
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            let selectedFilter = "normal";
+            let selectedBadge = "Future AI Architect";
+            let mode = null
